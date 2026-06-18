@@ -3,14 +3,16 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ShoppingCart, Plus, Minus, Package, Trash2 } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ShoppingCart, Plus, Minus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ProductImage } from '@/components/products/product-image';
 import { useToast } from '@/hooks/use-toast';
 import { formatCurrency } from '@/lib/utils';
+import { staggerContainer, fadeInUp } from '@/lib/motion';
 import type { Product, User, Cart, CartItem } from '@/types';
 
 interface Props {
@@ -144,14 +146,23 @@ export function CreateOrderClient({ products, usuarios }: Props) {
             onChange={(e) => setSearch(e.target.value)}
           />
 
-          <div className="grid gap-3 md:grid-cols-2">
+          <motion.div
+            className="grid gap-3 md:grid-cols-2"
+            variants={staggerContainer}
+            initial="hidden"
+            animate="show"
+          >
             {filtered.map((product) => (
-              <Card key={product.id} className="flex flex-col">
+              <motion.div key={product.id} variants={fadeInUp}>
+              <Card className="flex flex-col transition-shadow hover:shadow-md">
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                      <Package className="h-4 w-4 text-primary" />
-                    </div>
+                    <ProductImage
+                      src={product.imagen_url}
+                      alt={product.descripcion}
+                      className="h-9 w-9"
+                      iconClassName="h-4 w-4"
+                    />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium leading-tight truncate">{product.descripcion}</p>
                       <p className="text-sm font-bold text-primary mt-0.5">{formatCurrency(product.precio_venta)}</p>
@@ -206,8 +217,9 @@ export function CreateOrderClient({ products, usuarios }: Props) {
                   )}
                 </CardContent>
               </Card>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
 
         {/* Cart summary */}

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -11,6 +12,7 @@ import {
   formatCurrency, formatDate, ORDER_STATUS_LABELS, ORDER_STATUS_COLORS,
   NOTA_CIERRE_OPTIONS, getNextStatus,
 } from '@/lib/utils';
+import { staggerContainer, fadeInUp } from '@/lib/motion';
 import type { Order, User, OrderStatus } from '@/types';
 
 interface Props {
@@ -99,7 +101,7 @@ export function AdminOrdersClient({ orders: initialOrders, repartidores }: Props
         </Select>
       </div>
 
-      <div className="space-y-4">
+      <motion.div className="space-y-4" variants={staggerContainer} initial="hidden" animate="show">
         {filtered.length === 0 && (
           <Card>
             <CardContent className="py-12 text-center text-muted-foreground">
@@ -111,7 +113,8 @@ export function AdminOrdersClient({ orders: initialOrders, repartidores }: Props
         {filtered.map((order) => {
           const next = getNextStatus(order.status as OrderStatus);
           return (
-            <Card key={order.id}>
+            <motion.div key={order.id} variants={fadeInUp}>
+            <Card className="transition-shadow hover:shadow-md">
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between">
                   <div>
@@ -195,9 +198,10 @@ export function AdminOrdersClient({ orders: initialOrders, repartidores }: Props
                 </CardContent>
               )}
             </Card>
+            </motion.div>
           );
         })}
-      </div>
+      </motion.div>
     </div>
   );
 }

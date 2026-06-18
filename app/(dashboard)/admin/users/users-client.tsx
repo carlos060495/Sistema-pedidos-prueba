@@ -2,16 +2,17 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, UserCircle } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
-import { formatDate } from '@/lib/utils';
+import { staggerContainer, fadeInUp } from '@/lib/motion';
 import type { User, Role } from '@/types';
 
 interface Props { users: User[] }
@@ -109,12 +110,18 @@ export function UsersClient({ users: initial }: Props) {
 
       <Input placeholder="Buscar usuarios…" value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-sm" />
 
-      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+      <motion.div
+        className="grid gap-3 md:grid-cols-2 lg:grid-cols-3"
+        variants={staggerContainer}
+        initial="hidden"
+        animate="show"
+      >
         {filtered.map((user) => (
-          <Card key={user.id} className={!user.activo ? 'opacity-60' : ''}>
+          <motion.div key={user.id} variants={fadeInUp}>
+          <Card className={!user.activo ? 'opacity-60' : 'transition-shadow hover:shadow-md'}>
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-lg font-medium uppercase">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-lg font-medium uppercase text-white shadow-sm">
                   {user.username.charAt(0)}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -130,8 +137,9 @@ export function UsersClient({ users: initial }: Props) {
               </div>
             </CardContent>
           </Card>
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
     </div>
   );
 }

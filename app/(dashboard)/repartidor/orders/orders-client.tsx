@@ -1,13 +1,14 @@
 'use client';
 
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { Truck } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { formatCurrency, formatDate, ORDER_STATUS_LABELS, ORDER_STATUS_COLORS, NOTA_CIERRE_OPTIONS } from '@/lib/utils';
+import { formatCurrency, formatDate, NOTA_CIERRE_OPTIONS } from '@/lib/utils';
+import { staggerContainer, fadeInUp } from '@/lib/motion';
 import type { Order, OrderStatus } from '@/types';
 
 interface Props { orders: Order[] }
@@ -58,8 +59,10 @@ export function RepartidorOrdersClient({ orders: initial }: Props) {
           <h2 className="font-semibold text-base flex items-center gap-2">
             <Truck className="h-4 w-4 text-purple-600" /> En Reparto
           </h2>
+          <motion.div className="space-y-4" variants={staggerContainer} initial="hidden" animate="show">
           {active.map((order) => (
-            <Card key={order.id} className="border-purple-200">
+            <motion.div key={order.id} variants={fadeInUp}>
+            <Card className="border-purple-200 transition-shadow hover:shadow-md">
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between">
                   <div>
@@ -103,15 +106,19 @@ export function RepartidorOrdersClient({ orders: initial }: Props) {
                 </div>
               </CardContent>
             </Card>
+            </motion.div>
           ))}
+          </motion.div>
         </div>
       )}
 
       {done.length > 0 && (
         <div className="space-y-3">
           <h2 className="font-semibold text-base text-muted-foreground">Completadas</h2>
+          <motion.div className="space-y-3" variants={staggerContainer} initial="hidden" animate="show">
           {done.map((order) => (
-            <Card key={order.id} className="opacity-70">
+            <motion.div key={order.id} variants={fadeInUp}>
+            <Card className="opacity-70">
               <CardContent className="py-3 flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium">Pedido #{order.id} — {order.username}</p>
@@ -120,7 +127,9 @@ export function RepartidorOrdersClient({ orders: initial }: Props) {
                 <span className="text-sm font-medium">{formatCurrency(order.total_pedido)}</span>
               </CardContent>
             </Card>
+            </motion.div>
           ))}
+          </motion.div>
         </div>
       )}
 

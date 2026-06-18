@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Pencil, Trash2, Package } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,14 +11,16 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { ProductImage } from '@/components/products/product-image';
 import { useToast } from '@/hooks/use-toast';
 import { formatCurrency } from '@/lib/utils';
+import { staggerContainer, fadeInUp } from '@/lib/motion';
 import type { Product, TipoMedida } from '@/types';
 
 interface Props { products: Product[] }
 
 const emptyForm = {
-  descripcion: '', precio_venta: '', precio_costo: '', stock: '0', stock_minimo: '5',
+  descripcion: '', precio_venta: '', precio_costo: '', imagen_url: '', stock: '0', stock_minimo: '5',
   tipo_medida: 'unidad' as TipoMedida, unidades_por_caja: '', stock_unidades: '0',
   kgs_por_caja: '', stock_kg: '0',
 };
@@ -48,6 +51,7 @@ export function ProductsClient({ products: initial }: Props) {
       descripcion: p.descripcion,
       precio_venta: String(p.precio_venta),
       precio_costo: String(p.precio_costo),
+      imagen_url: p.imagen_url ?? '',
       stock: String(p.stock),
       stock_minimo: String(p.stock_minimo),
       tipo_medida: p.tipo_medida,
@@ -67,6 +71,7 @@ export function ProductsClient({ products: initial }: Props) {
         ...form,
         precio_venta: Number(form.precio_venta),
         precio_costo: Number(form.precio_costo),
+        imagen_url: form.imagen_url.trim() || null,
         stock: Number(form.stock),
         stock_minimo: Number(form.stock_minimo),
         unidades_por_caja: form.unidades_por_caja ? Number(form.unidades_por_caja) : null,
@@ -130,6 +135,13 @@ export function ProductsClient({ products: initial }: Props) {
               <div className="space-y-2">
                 <Label>Descripción</Label>
                 <Input value={form.descripcion} onChange={f('descripcion')} required />
+              </div>
+              <div className="space-y-2">
+                <Label>URL de Imagen</Label>
+                <Input value={form.imagen_url} onChange={f('imagen_url')} placeholder="https://…" />
+                {form.imagen_url && (
+                  <ProductImage src={form.imagen_url} alt={form.descripcion || 'Vista previa'} className="h-24 w-24" iconClassName="h-8 w-8" />
+                )}
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
@@ -203,15 +215,19 @@ export function ProductsClient({ products: initial }: Props) {
         className="max-w-sm"
       />
 
-      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+      <motion.div
+        className="grid gap-3 md:grid-cols-2 lg:grid-cols-3"
+        variants={staggerContainer}
+        initial="hidden"
+        animate="show"
+      >
         {filtered.map((p) => (
-          <Card key={p.id} className={!p.activo ? 'opacity-60' : ''}>
+          <motion.div key={p.id} variants={fadeInUp}>
+          <Card className={!p.activo ? 'opacity-60' : 'transition-shadow hover:shadow-md'}>
             <CardHeader className="pb-2">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
-                    <Package className="h-4 w-4 text-primary" />
-                  </div>
+                  <ProductImage src={p.imagen_url} alt={p.descripcion} className="h-8 w-8" iconClassName="h-4 w-4" />
                   <div>
                     <CardTitle className="text-sm">{p.descripcion}</CardTitle>
                     <p className="text-xs text-muted-foreground">{p.tipo_medida}</p>
@@ -239,8 +255,9 @@ export function ProductsClient({ products: initial }: Props) {
               </div>
             </CardContent>
           </Card>
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
     </div>
   );
 }

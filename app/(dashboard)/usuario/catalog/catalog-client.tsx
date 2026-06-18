@@ -1,13 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { ShoppingCart, Plus, Minus, Package } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ShoppingCart, Plus, Minus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ProductImage } from '@/components/products/product-image';
 import { useToast } from '@/hooks/use-toast';
 import { formatCurrency } from '@/lib/utils';
+import { staggerContainer, fadeInUp } from '@/lib/motion';
 import type { Product, Cart, CartItem } from '@/types';
 
 interface Props { products: Product[] }
@@ -107,18 +109,25 @@ export function CatalogClient({ products }: Props) {
         className="max-w-sm"
       />
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <motion.div
+        className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"
+        variants={staggerContainer}
+        initial="hidden"
+        animate="show"
+      >
         {filtered.map((product) => (
-          <Card key={product.id} className="flex flex-col">
+          <motion.div key={product.id} variants={fadeInUp}>
+          <Card className="flex flex-col overflow-hidden transition-shadow hover:shadow-md">
+            <ProductImage
+              src={product.imagen_url}
+              alt={product.descripcion}
+              className="h-36 w-full rounded-none"
+              iconClassName="h-10 w-10"
+            />
             <CardHeader className="pb-3">
-              <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-                  <Package className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <CardTitle className="text-sm leading-tight">{product.descripcion}</CardTitle>
-                  <p className="mt-1 text-lg font-bold text-primary">{formatCurrency(product.precio_venta)}</p>
-                </div>
+              <div>
+                <CardTitle className="text-sm leading-tight">{product.descripcion}</CardTitle>
+                <p className="mt-1 text-lg font-bold text-primary">{formatCurrency(product.precio_venta)}</p>
               </div>
             </CardHeader>
             <CardContent className="flex-1 space-y-3">
@@ -179,8 +188,9 @@ export function CatalogClient({ products }: Props) {
               )}
             </CardContent>
           </Card>
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
 
       {filtered.length === 0 && (
         <Card>

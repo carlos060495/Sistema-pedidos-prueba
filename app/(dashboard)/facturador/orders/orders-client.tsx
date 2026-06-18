@@ -1,13 +1,14 @@
 'use client';
 
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { AlertTriangle } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { formatCurrency, formatDate, ORDER_STATUS_LABELS, ORDER_STATUS_COLORS } from '@/lib/utils';
+import { formatCurrency, formatDate } from '@/lib/utils';
+import { staggerContainer, fadeInUp } from '@/lib/motion';
 import type { Order, User, Product, OrderStatus } from '@/types';
 
 interface Props {
@@ -90,8 +91,10 @@ export function FacturadorOrdersClient({ orders: initial, repartidores, lowStock
       {pendientes.length > 0 && (
         <div className="space-y-3">
           <h2 className="font-semibold">Pendientes de preparar</h2>
+          <motion.div className="space-y-3" variants={staggerContainer} initial="hidden" animate="show">
           {pendientes.map((order) => (
-            <Card key={order.id}>
+            <motion.div key={order.id} variants={fadeInUp}>
+            <Card className="transition-shadow hover:shadow-md">
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between">
                   <div>
@@ -116,7 +119,9 @@ export function FacturadorOrdersClient({ orders: initial, repartidores, lowStock
                 </Button>
               </CardContent>
             </Card>
+            </motion.div>
           ))}
+          </motion.div>
         </div>
       )}
 
@@ -124,8 +129,10 @@ export function FacturadorOrdersClient({ orders: initial, repartidores, lowStock
       {preparando.length > 0 && (
         <div className="space-y-3">
           <h2 className="font-semibold">En preparación — asignar repartidor</h2>
+          <motion.div className="space-y-3" variants={staggerContainer} initial="hidden" animate="show">
           {preparando.map((order) => (
-            <Card key={order.id} className="border-blue-200">
+            <motion.div key={order.id} variants={fadeInUp}>
+            <Card className="border-blue-200 transition-shadow hover:shadow-md">
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between">
                   <div>
@@ -148,7 +155,9 @@ export function FacturadorOrdersClient({ orders: initial, repartidores, lowStock
                 </Select>
               </CardContent>
             </Card>
+            </motion.div>
           ))}
+          </motion.div>
         </div>
       )}
     </div>
